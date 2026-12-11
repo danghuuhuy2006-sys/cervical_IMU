@@ -1,0 +1,9 @@
+# Mặc định cho dự án. Đặt target bằng: idf.py set-target esp32s3
+# Tick 1 ms để vòng lấy mẫu 50 Hz (20 ms) có sai số nhỏ
+CONFIG_FREERTOS_HZ=1000
+# snprintf/printf có định dạng float cần ngăn xếp lớn hơn mặc định
+CONFIG_ESP_MAIN_TASK_STACK_SIZE=8192
+# Baud của cổng console (cũng là baud của giao thức replay/capture); PC phải dùng cùng giá trị
+CONFIG_ESP_CONSOLE_UART_BAUDRATE=921600
+# Không dùng printf rút gọn (cần %g với float)
+CONFIG_NEWLIB_NANO_FORMAT=n
