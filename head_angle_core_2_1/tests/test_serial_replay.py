@@ -3,16 +3,28 @@ giao thức replay, handshake khi có log khởi động, so khớp đạt/fail 
 KHÔNG kiểm phần chỉ chạy trên chip: mpu6050.c, app_replay.c (UART), app_capture.c (vòng lấy mẫu).
     python3 tests/test_serial_replay.py
 """
-import os, subprocess, sys, tempfile
+import glob, os, shutil, subprocess, sys, tempfile
 import numpy as np
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-FW = f"{ROOT}/firmware/esp32s3/host/fake_device"
+EXE = ".exe" if os.name == "nt" else ""
+FW = f"{ROOT}/firmware/esp32s3/host/fake_device{EXE}"
+REPLAY = f"{ROOT}/c/host_test/replay{EXE}"
 IN = f"{ROOT}/vectors/synthetic_20s_in.csv"
 SR = [sys.executable, f"{ROOT}/tools/serial_replay.py"]
 SC = [sys.executable, f"{ROOT}/tools/serial_capture.py"]
-subprocess.check_call(["make", "-C", f"{ROOT}/firmware/esp32s3/host", "-s"])
-subprocess.check_call(["make", "-C", f"{ROOT}/c/host_test", "-s", "replay"])
+if shutil.which("make"):
+    subprocess.check_call(["make", "-C", f"{ROOT}/firmware/esp32s3/host", "-s"])
+    subprocess.check_call(["make", "-C", f"{ROOT}/c/host_test", "-s", "replay"])
+else:
+    core = f"{ROOT}/c/components/head_angle_core"
+    csrcs = glob.glob(f"{core}/src/*.c")
+    subprocess.check_call(["gcc", "-std=c99", "-O2", "-ffp-contract=off", "-Wall", "-Wextra",
+                           f"-I{core}/include", f"-I{ROOT}/firmware/esp32s3/main", "-o", FW,
+                           f"{ROOT}/firmware/esp32s3/host/fake_device.c",
+                           f"{ROOT}/firmware/esp32s3/main/hap_replay.c", *csrcs, "-lm"])
+    subprocess.check_call(["gcc", "-std=c99", "-O2", "-ffp-contract=off", "-Wall", "-Wextra",
+                           f"-I{core}/include", "-o", REPLAY, f"{ROOT}/c/host_test/replay.c", *csrcs, "-lm"])
 tmp = tempfile.mkdtemp()
 checks = []
 
@@ -29,7 +41,7 @@ def run(cmd):
 out = f"{tmp}/fw.csv"
 r = run(SR + [IN, out, "--cmd", FW, "--check"])
 check("replay + --check: mã thoát 0 (đạt ngưỡng 0,05)", r.returncode == 0, r.stdout.strip().splitlines()[0] if r.stdout.strip() else r.stderr[-200:])
-subprocess.check_call([f"{ROOT}/c/host_test/replay", IN, f"{tmp}/c.csv"])
+subprocess.check_call([REPLAY, IN, f"{tmp}/c.csv"])
 check("OUT CSV qua giao thức giống hệt từng byte với c/host_test/replay", open(out).read() == open(f"{tmp}/c.csv").read())
 
 # 2) log khởi động lẫn vào luồng không làm hỏng handshake
@@ -61,7 +73,7 @@ check("capture + --check: mã thoát 0", r.returncode == 0, r.stdout.strip().spl
 a = np.loadtxt(IN, delimiter=",", skiprows=1); b = np.loadtxt(rawc, delimiter=",", skiprows=1)
 check("RAW CSV thu về trùng đầu vào (cả số dòng và giá trị)", a.shape == b.shape and np.array_equal(a, b))
 check("kết quả capture giống hệt kết quả replay", open(fwc).read() == open(f"{tmp}/c.csv").read())
-r = run(SC + [rawc, fwc, "--cmd", "cat", "--banner-timeout", "2"])
+r = run(SC + [rawc, fwc, "--cmd", f'"{FW}" --silent', "--banner-timeout", "2"])
 check("không thấy banner capture -> mã thoát 2 (nhắc reset board)", r.returncode == 2 and "Reset" in r.stderr)
 
 print("TẤT CẢ ĐẠT" if all(checks) else "CÓ LỖI"); sys.exit(0 if all(checks) else 1)

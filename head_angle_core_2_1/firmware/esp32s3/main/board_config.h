@@ -3,6 +3,10 @@
 #define BOARD_CONFIG_H
 #include "sdkconfig.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 #define HAP_I2C_PORT        0            /* I2C_NUM_0 */
 #define HAP_I2C_FREQ_HZ     400000       /* Wire.setClock(400000) */
 #define HAP_I2C_TIMEOUT_MS  20           /* Wire.setTimeOut(20) */
@@ -15,5 +19,9 @@
 /* Hệ số đổi đơn vị: dải ±2 g (16384 LSB/g) và ±250 °/s (131 LSB/(°/s)), giống .ino */
 #define HAP_ACCEL_SCALE     (1.0f / 16384.0f)
 #define HAP_GYRO_SCALE      (1.0f / 131.0f * 0.017453293f)
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

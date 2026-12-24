@@ -120,9 +120,9 @@ with tempfile.TemporaryDirectory() as d:
 # 11) đóng gói tập dữ liệu và chia theo người ----------------------------------------------------------------------------------
 with tempfile.TemporaryDirectory() as d:
     rows = make_dataset(d, P, n_subjects=3, seq_per_subject=2, seconds=30, seed=1, paired_control=True)
-    z = np.load(f"{d}/{rows[0]['file']}", allow_pickle=False)
-    need = {"ts_us", "a1", "g1", "a2", "g2", "theta_ref", "theta_base", "delta", "valid", "theta_base_noSTA", "sta_head_deg", "meta"}
-    check("tệp .npz đủ trường (kể cả cặp đối chứng không STA)", need <= set(z.files))
+    with np.load(f"{d}/{rows[0]['file']}", allow_pickle=False) as z:
+        need = {"ts_us", "a1", "g1", "a2", "g2", "theta_ref", "theta_base", "delta", "valid", "theta_base_noSTA", "sta_head_deg", "meta"}
+        check("tệp .npz đủ trường (kể cả cặp đối chứng không STA)", need <= set(z.files))
     sp = loso_splits(f"{d}/manifest.csv")
     allf = {r["file"] for r in rows}
     ok = len(sp) == 3 and all(set(tr_) | set(te) == allf and not (set(tr_) & set(te)) for _, tr_, te in sp)
@@ -131,8 +131,17 @@ with tempfile.TemporaryDirectory() as d:
     check("có params.json và dataset_meta.json đi kèm", os.path.exists(f"{d}/params.json") and os.path.exists(f"{d}/dataset_meta.json"))
 
 # 12) nhãn bằng mã C trùng nhãn bằng golden Python ------------------------------------------------------------------------------
-subprocess.check_call(["make", "-C", f"{ROOT}/c/host_test", "-s", "replay"])
-cc = simulate_sequence(sub, P, seed=21, seconds=20, label_backend="c", replay_exe=f"{ROOT}/c/host_test/replay")
+import glob, shutil
+EXE = ".exe" if os.name == "nt" else ""
+REPLAY_BIN = f"{ROOT}/c/host_test/replay{EXE}"
+if shutil.which("make"):
+    subprocess.check_call(["make", "-C", f"{ROOT}/c/host_test", "-s", "replay"])
+else:
+    core = f"{ROOT}/c/components/head_angle_core"
+    subprocess.check_call(["gcc", "-std=c99", "-O2", "-ffp-contract=off", "-Wall", "-Wextra",
+                           f"-I{core}/include", "-o", REPLAY_BIN, f"{ROOT}/c/host_test/replay.c",
+                           *glob.glob(f"{core}/src/*.c"), "-lm"])
+cc = simulate_sequence(sub, P, seed=21, seconds=20, label_backend="c", replay_exe=REPLAY_BIN)
 d_ = np.nanmax(np.abs(cc["theta_base"].astype(np.float64) - a1["theta_base"].astype(np.float64)))
 check("nhãn gán bằng mã C trùng nhãn golden Python (< 1e-3 độ)", d_ < 1e-3, f"{d_:.1e}")
 

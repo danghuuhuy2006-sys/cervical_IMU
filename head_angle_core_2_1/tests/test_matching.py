@@ -8,8 +8,16 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 from golden.compare import compare, assert_match, match_inputs, host_firmware_runner, NumericalMismatch, main as cli_main
 
-subprocess.check_call(["make", "-C", f"{ROOT}/c/host_test", "-s", "replay"])
-REPLAY = f"{ROOT}/c/host_test/replay"
+import glob
+EXE = ".exe" if os.name == "nt" else ""
+REPLAY = f"{ROOT}/c/host_test/replay{EXE}"
+if shutil.which("make"):
+    subprocess.check_call(["make", "-C", f"{ROOT}/c/host_test", "-s", "replay"])
+else:
+    core = f"{ROOT}/c/components/head_angle_core"
+    subprocess.check_call(["gcc", "-std=c99", "-O2", "-ffp-contract=off", "-Wall", "-Wextra",
+                           f"-I{core}/include", "-o", REPLAY, f"{ROOT}/c/host_test/replay.c",
+                           *glob.glob(f"{core}/src/*.c"), "-lm"])
 IN = f"{ROOT}/vectors/synthetic_20s_in.csv"
 tmp = tempfile.mkdtemp()
 G, W = f"{tmp}/golden.csv", f"{tmp}/fw.csv"
