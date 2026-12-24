@@ -1,9 +1,10 @@
 """Lớp truyền dòng chữ dùng chung cho serial_replay.py và serial_capture.py.
 Hai kiểu kết nối: cổng nối tiếp thật (pyserial) hoặc tiến trình con (thiết bị giả trên máy tính)."""
 import os
-import select
+import queue
 import shlex
 import subprocess
+import threading
 import time
 
 
@@ -36,15 +37,39 @@ class LineIO:
 class ProcIO(LineIO):
     def __init__(self, cmd):
         super().__init__()
-        self.p = subprocess.Popen(shlex.split(cmd), stdin=subprocess.PIPE, stdout=subprocess.PIPE, bufsize=0)
-        self.fd = self.p.stdout.fileno()
+        args = shlex.split(cmd, posix=(os.name != "nt"))
+        if os.name == "nt":
+            args = [a[1:-1] if len(a) >= 2 and a[0] == a[-1] and a[0] in ('"', "'") else a for a in args]
+        self.p = subprocess.Popen(args, stdin=subprocess.PIPE, stdout=subprocess.PIPE, bufsize=0)
+        self._q = queue.Queue()
+        self._eof = False
+        self._reader = threading.Thread(target=self._pump_stdout, daemon=True)
+        self._reader.start()
+
+    def _pump_stdout(self):
+        fd = self.p.stdout.fileno()
+        try:
+            while True:
+                data = os.read(fd, 65536)
+                if not data:
+                    break
+                self._q.put(data)
+        except OSError:
+            pass
+        finally:
+            self._q.put(None)
 
     def _read_some(self, timeout):
-        r, _, _ = select.select([self.fd], [], [], timeout)
-        if not r:
+        if self._eof:
+            if self.buf:
+                return b"\n"                  # dòng cuối không có \\n
+            raise EOFError("tiến trình thiết bị đã kết thúc")
+        try:
+            data = self._q.get(timeout=max(0.0, timeout))
+        except queue.Empty:
             return b""
-        data = os.read(self.fd, 65536)
-        if not data:
+        if data is None:
+            self._eof = True
             if self.buf:
                 return b"\n"                  # dòng cuối không có \\n
             raise EOFError("tiến trình thiết bị đã kết thúc")
@@ -74,7 +99,13 @@ class SerialIO(LineIO):
             import serial
         except ImportError:
             raise SystemExit("Thiếu pyserial: pip install pyserial")
-        self.ser = serial.Serial(port, baud, timeout=0.05)
+        self.ser = serial.Serial()
+        self.ser.port = port
+        self.ser.baudrate = baud
+        self.ser.timeout = 0.05
+        self.ser.dtr = False
+        self.ser.rts = False
+        self.ser.open()
 
     def _read_some(self, timeout):
         self.ser.timeout = timeout

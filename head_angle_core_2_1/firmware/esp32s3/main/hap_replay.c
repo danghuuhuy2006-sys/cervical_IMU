@@ -74,7 +74,7 @@ static size_t process_sample(hap_replay_t *r, uint32_t idx, const hap_sample_t *
         }
         *kind = 'A';
         int n = snprintf(out, cap, "%lu", (unsigned long)(idx + 1u));
-        return (n > 0) ? (size_t)n : 0u;
+        return (n > 0 && (size_t)n < cap) ? (size_t)n : 0u;
     }
     hap_output_t o;
     if (!hap_stream_step(s, x, &o)) { *kind = 'E'; return 0u; }

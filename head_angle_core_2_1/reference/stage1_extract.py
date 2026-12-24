@@ -36,7 +36,8 @@ def run_reference(path, rows, calib_n=150):
     Trả (mảng [pitch, roll, pitch_lerp, roll_lerp, beta1, beta2, yaw, q1(4), q2(4)], (bias1, bias2)); yaw = NaN nếu bản đó không có."""
     import contextlib, io
     ns = load(path)
-    new_layout = "arr[:, 4:7]" in ns["__calibrate_src"]      # bố cục mới: [ts, a1, g1, a2, g2, T1, T2, seq]
+    calibrate_src = ns.get("__calibrate_src", "")
+    new_layout = "arr[:, 4:7]" in calibrate_src      # bố cục mới: [ts, a1, g1, a2, g2, T1, T2, seq]
     p1 = ns["SensorPipeline"](freq=ns["SAMPLE_RATE_HZ"])
     p2 = ns["SensorPipeline"](freq=ns["SAMPLE_RATE_HZ"])
     dq = queue.Queue()

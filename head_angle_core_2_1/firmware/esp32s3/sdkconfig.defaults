@@ -1,9 +1,14 @@
-# Mặc định cho dự án. Đặt target bằng: idf.py set-target esp32s3
+# Mặc định cho ESP32-S3 Mini (4 MB Flash, cổng USB-Serial-JTAG native)
+CONFIG_IDF_TARGET="esp32s3"
+CONFIG_ESPTOOLPY_FLASHSIZE_4MB=y
 # Tick 1 ms để vòng lấy mẫu 50 Hz (20 ms) có sai số nhỏ
 CONFIG_FREERTOS_HZ=1000
 # snprintf/printf có định dạng float cần ngăn xếp lớn hơn mặc định
 CONFIG_ESP_MAIN_TASK_STACK_SIZE=8192
-# Baud của cổng console (cũng là baud của giao thức replay/capture); PC phải dùng cùng giá trị
+# ESP32-S3 Mini giao tiếp qua cổng USB-Serial-JTAG native (COMx)
+CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG=y
+CONFIG_ESP_CONSOLE_SECONDARY_NONE=y
+# Baud mặc định nếu chuyển sang chế độ UART rời qua menuconfig
 CONFIG_ESP_CONSOLE_UART_BAUDRATE=921600
-# Không dùng printf rút gọn (cần %g với float)
-CONFIG_NEWLIB_NANO_FORMAT=n
+# Không dùng printf rút gọn (cần %g với float) - tên mới trên ESP-IDF v5.5+
+CONFIG_LIBC_NEWLIB_NANO_FORMAT=n
