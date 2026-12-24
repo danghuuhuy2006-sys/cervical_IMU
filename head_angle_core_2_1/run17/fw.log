@@ -1,0 +1,11 @@
+thiết bị: @R HAP1 fs=50 calib=150
+  200/999
+  400/999
+  600/999
+  800/999
+đã ghi 849 dòng kết quả của firmware vào run17/firmware.csv
+ĐẠT: 849 dòng, ngưỡng 0.05
+  pitch_raw     max|Δ| = 3.800e-06 (tại idx 621), RMS = 3.174e-07, vượt ngưỡng 0.05: 0 dòng OK
+  roll_raw      max|Δ| = 9.600e-07 (tại idx 437), RMS = 2.478e-07, vượt ngưỡng 0.05: 0 dòng OK
+  pitch_smooth  max|Δ| = 3.900e-06 (tại idx 623), RMS = 4.668e-07, vượt ngưỡng 0.05: 0 dòng OK
+  roll_smooth   max|Δ| = 9.600e-07 (tại idx 280), RMS = 2.069e-07, vượt ngưỡng 0.05: 0 dòng OK

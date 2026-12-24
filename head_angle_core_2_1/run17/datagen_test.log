@@ -1,0 +1,34 @@
+ok:   pitch: không vượt dải sinh lý (-70.0, 65.0)   [min -70.0, max 65.0]
+ok:   pitch: bao phủ >= 90% mỗi phía của dải
+ok:   roll: không vượt dải sinh lý (np.float64(-45.0), np.float64(45.0))   [min -45.0, max 45.0]
+ok:   roll: bao phủ >= 90% mỗi phía của dải
+ok:   tốc độ góc tương đối <= 180 °/s   [đỉnh 180.4 °/s]
+ok:   không có khoảng 4 s đầu chuyển động (đứng yên cho hiệu chuẩn)
+ok:   d/r: 13,5 mm với r = 100 mm -> 7,73 độ   [7.735]
+ok:   d/r: 21 mm với r = 100 mm -> 12,03 độ
+ok:   vector quay <-> quaternion khứ hồi
+ok:   tỉ lệ STA theo BMI ~ 0,70 và 1,27 so với nhóm giữa (sai số <= 8%)   [0.70, 1.27]
+ok:   STA lớn hơn rõ khi chuyển động nhanh và biên độ lớn so với khi nghỉ   [3.57° so với 0.07°]
+ok:   theta_anat (góc xương giải phẫu) nằm trong dải sinh lý   [pitch -64.3..64.5, roll ±44.3]
+ok:   độ lệch chuẩn gyro lúc tĩnh ~ gyro_white (±20%)   [5.99e-04 so với 6.0e-04]
+ok:   gyro nằm đúng lưới lượng tử hóa 1/131 °/s
+ok:   gia tốc nằm trong ±2 g và gyro trong ±250 °/s
+ok:   lý tưởng (không STA/nhiễu/lệch): RMS delta <= 0,5 độ, max <= 3 độ   [RMS [0.24 0.21], max 1.38]
+ok:   bật STA làm RMS delta tăng >= 3 lần (nhãn tách riêng STA, lệch lắp đặt không nằm trong nhãn)   [0.95° -> 2.92°]
+ok:   lệch lắp đặt 3° không làm delta lớn (theta_ref là cảm biến gắn cứng): RMS <= 0,5 độ   [RMS [0.23 0.26]]
+ok:   theta_anat (giải phẫu) khác theta_ref khi có lệch lắp đặt (nhiễu chéo trục) > 0,5 độ   [4.35°]
+ok:   giảm hệ số kết hợp STA xuống 0,5 làm RMS delta giảm   [1.86°]
+ok:   150 mẫu đầu (hiệu chuẩn) bị đánh dấu không hợp lệ, phần còn lại hợp lệ
+ok:   delta = theta_ref - theta_base ở mọi mẫu hợp lệ
+ok:   theta_ref bằng 0 (tare) trong lúc hiệu chuẩn
+ok:   không rơi mẫu trong 160 mẫu đầu, jitter timestamp <= 600 us   [19465..20515]
+ok:   gyro không bị kẹp ở ±250 °/s (n_clipped = 0)   [max 144 °/s]
+ok:   cùng seed -> dữ liệu giống hệt
+ok:   khác seed -> dữ liệu khác
+ok:   bật/tắt STA không làm đổi quỹ đạo, timestamp (dòng ngẫu nhiên tách riêng)
+ok:   ngân hàng quỹ đạo: đọc được và quỹ đạo sinh ra vẫn nằm trong dải sinh lý   [pitch -69.9..65.0]
+ok:   tệp .npz đủ trường (kể cả cặp đối chứng không STA)
+ok:   LOSO: mỗi lần giữ nguyên một người, không rò rỉ người giữa train và test
+ok:   có params.json và dataset_meta.json đi kèm
+ok:   nhãn gán bằng mã C trùng nhãn golden Python (< 1e-3 độ)   [0.0e+00]
+TẤT CẢ ĐẠT

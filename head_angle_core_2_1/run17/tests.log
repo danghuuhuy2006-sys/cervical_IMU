@@ -1,0 +1,61 @@
+ok:   q^-1 * q = identity
+ok:   euler(identity) = 0
+ok:   asin được kẹp trong [-1,1]
+ok:   LERP nhân quả: 0 -> 1 -> 1.75
+ok:   LERP nội suy tại điểm giữa
+ok:   tràn timestamp uint32 không đổi kết quả
+ok:   step trước khi hiệu chuẩn bị từ chối
+ok:   đủ mẫu thì chuyển sang WARMUP
+ok:   warm-up kết thúc trong số vòng tối đa
+ok:   dữ liệu tĩnh sau hiệu chuẩn cho góc ~ 0
+ok:   beta nằm trong [beta_min, beta_max]
+sizeof(hap_stream_t) = 8052 byte (tĩnh)
+
+tất cả đạt
+Số mẫu sau hiệu chuẩn: 2848   (nguồn mô phỏng, 60 s)
+kênh           |              REF vs PY |                PY vs C |               REF vs C   (max / RMS, độ)
+pitch_raw      |   6.10e-04 /  2.05e-05 |   0.00e+00 /  0.00e+00 |   6.10e-04 /  2.05e-05
+roll_raw       |   2.46e-04 /  1.34e-05 |   0.00e+00 /  0.00e+00 |   2.46e-04 /  1.34e-05
+pitch_smooth   |   2.24e-04 /  1.14e-05 |   0.00e+00 /  0.00e+00 |   2.24e-04 /  1.14e-05
+roll_smooth    |   1.02e-04 /  5.65e-06 |   0.00e+00 /  0.00e+00 |   1.02e-04 /  5.65e-06
+yaw_raw        |       (không có ở GĐ1) |   0.00e+00 /  0.00e+00 |                       
+beta: max |REF - PY| = 8.07e-08
+Khoảng giá trị pitch_raw: [-34.9, 35.7] độ; roll_raw: [-8.7, 8.4] độ
+ZUPT kích hoạt: cảm biến 1 27/2848 mẫu, cảm biến 2 24/2848 mẫu
+Báo cáo hiệu chuẩn (PY): # calib rounds=2 converged=1 vib=0 bias1=0.0118931169 -0.00805513095 0.00498764869 bias2=-0.00585642364 0.00998959877 0.00355356024
+Báo cáo hiệu chuẩn (C) : # calib rounds=2 converged=1 vib=0 bias1=0.0118931169 -0.00805513095 0.00498764869 bias2=-0.00585642364 0.00998959877 0.00355356024
+worst: {'ref_py': '6.10e-04', 'py_c': '0.00e+00', 'ref_c': '6.10e-04'}
+accel_zero                   PY vs C max =  0.00e+00 độ | REF vs PY max =  5.09e-05 độ | hữu hạn: True
+ts_gap_and_backwards         PY vs C max =  0.00e+00 độ | REF vs PY max =  4.60e-05 độ | hữu hạn: True
+ts_wraparound                PY vs C max =  0.00e+00 độ | REF vs PY max =  1.41e-02 độ | hữu hạn: True
+long_600s                    PY vs C max =  0.00e+00 độ | REF vs PY max =  4.62e-03 độ | hữu hạn: True
+OK
+ok:   golden vs C đạt (max 0.0e+00 <= 0.05)
+ok:   match_inputs chạy cả hai bản từ cùng đầu vào thô
+ok:   lệch +0.04 độ -> đạt
+ok:   lệch +0.06 độ -> FAIL
+ok:   lệch -0.06 độ -> FAIL
+ok:   lệch 0,2 độ ở roll_smooth, mẫu gần cuối -> FAIL
+ok:   ngưỡng riêng từng kênh
+ok:   thiếu một dòng -> FAIL
+ok:   có NaN trong firmware -> FAIL
+ok:   ts_us khác (đầu vào khác) -> FAIL
+ok:   assert_match ném NumericalMismatch khi fail
+ĐẠT: 849 dòng, ngưỡng 0.05
+  pitch_raw     max|Δ| = 0.000e+00 (tại idx 150), RMS = 0.000e+00, vượt ngưỡng 0.05: 0 dòng OK
+  roll_raw      max|Δ| = 0.000e+00 (tại idx 150), RMS = 0.000e+00, vượt ngưỡng 0.05: 0 dòng OK
+  pitch_smooth  max|Δ| = 0.000e+00 (tại idx 150), RMS = 0.000e+00, vượt ngưỡng 0.05: 0 dòng OK
+  roll_smooth   max|Δ| = 0.000e+00 (tại idx 150), RMS = 0.000e+00, vượt ngưỡng 0.05: 0 dòng OK
+ok:   CLI: mã thoát 0 khi đạt
+KHÔNG ĐẠT: 849 dòng, ngưỡng 0.05
+  pitch_raw     max|Δ| = 0.000e+00 (tại idx 150), RMS = 0.000e+00, vượt ngưỡng 0.05: 0 dòng OK
+  roll_raw      max|Δ| = 0.000e+00 (tại idx 150), RMS = 0.000e+00, vượt ngưỡng 0.05: 0 dòng OK
+  pitch_smooth  max|Δ| = 0.000e+00 (tại idx 150), RMS = 0.000e+00, vượt ngưỡng 0.05: 0 dòng OK
+  roll_smooth   max|Δ| = 2.000e-01 (tại idx 790), RMS = 6.864e-03, vượt ngưỡng 0.05: 1 dòng FAIL
+ok:   CLI: mã thoát 1 khi fail
+TẤT CẢ ĐẠT
+FAIL: vector đúng -> mọi tầng đạt (exit 0)
+ok:   kết quả GĐ1 bị sửa 0,2 độ -> tầng B và C FAIL
+ok:   raw bị đổi -> tầng A FAIL
+ok:   tệp công bố lệch 0,01 độ -> tầng D FAIL
+CÓ LỖI

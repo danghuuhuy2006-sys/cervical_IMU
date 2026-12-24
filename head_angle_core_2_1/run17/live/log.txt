@@ -1,0 +1,8 @@
+I (540014) bme2_main: ANGLE ts=539808627 raw=(0.16,1.68) smooth=(0.10,1.66) zupt=2
+I (540514) bme2_main: ANGLE ts=540308626 raw=(0.05,1.63) smooth=(-0.01,1.64) zupt=2
+I (541014) bme2_main: ANGLE ts=540808626 raw=(0.04,1.66) smooth=(-0.04,1.66) zupt=0
+I (541514) bme2_main: ANGLE ts=541308626 raw=(0.14,1.67) smooth=(0.06,1.66) zupt=2
+I (542014) bme2_main: ANGLE ts=541808626 raw=(-0.08,1.63) smooth=(0.01,1.65) zupt=0
+# STREAM BEGIN
+I (545198) bme2_main: head_angle_core: SAN SANG | Warmup=61655 us (61.65 ms) | rounds=6 | conv=1
+# STREAM END

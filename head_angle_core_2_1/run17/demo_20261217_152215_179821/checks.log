@@ -1,0 +1,17 @@
+đã ghi C:\HUST\BME2\cervical_IMU\cervical_IMU-main\head_angle_core_2_1\run17\demo_20261217_152215_179821\vectors: 1100 mẫu mong đợi
+
+[A toàn vẹn] ĐẠT  mã băm raw/expected/script GĐ1 khớp manifest
+[B logic f64] ĐẠT  golden float64 vs Giai đoạn 1: max |Δ| = 1.11e-16 độ (ngưỡng 1e-09)
+[C float32] ĐẠT  golden float32 vs Giai đoạn 1: max |Δ| = 2.18e-03 độ (ngưỡng 0.05)
+[C mã C] ĐẠT  mã C vs Giai đoạn 1: max |Δ| = 2.18e-03 độ (ngưỡng 0.05)
+[D đã công bố] ĐẠT  1100 dòng CSV Giai đoạn 1 vs đầu ra mong đợi
+
+TẤT CẢ ĐẠT
+
+
+ĐẠT: 1100 dòng, ngưỡng 0.05
+  pitch_raw     max|Δ| = 0.000e+00 (tại idx 150), RMS = 0.000e+00, vượt ngưỡng 0.05: 0 dòng OK
+  roll_raw      max|Δ| = 7.500e-09 (tại idx 719), RMS = 1.765e-09, vượt ngưỡng 0.05: 0 dòng OK
+  pitch_smooth  max|Δ| = 0.000e+00 (tại idx 150), RMS = 0.000e+00, vượt ngưỡng 0.05: 0 dòng OK
+  roll_smooth   max|Δ| = 7.500e-09 (tại idx 962), RMS = 1.291e-09, vượt ngưỡng 0.05: 0 dòng OK
+

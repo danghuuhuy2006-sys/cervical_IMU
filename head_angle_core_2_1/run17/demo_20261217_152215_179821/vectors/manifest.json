@@ -1,0 +1,12 @@
+{
+  "raw": "raw.csv",
+  "raw_sha256": "2536d3b164ec3a9b51fab19f24a89b867a6a1cc9e4baa2eb46bbc8d2ec11ed53",
+  "expected": "expected_stage1.csv",
+  "expected_sha256": "5edb00782675e2445295f4fbd377f20bf8defb93864ede78c5ba5801c4c61759",
+  "stage1_script": "head_angle_monitor_ble__final_fixed.py",
+  "stage1_script_sha256": "13789c0e34b3160030bdae71af443b895fb12bbf5cac75a619ae79078b281355",
+  "calib_samples": 150,
+  "n_samples": 1250,
+  "published": "published_stage1.csv",
+  "published_sha256": "22f1c3a118eb9815883b143e32802c5d3e13d82e6955b425da13b3fa29bd3077"
+}

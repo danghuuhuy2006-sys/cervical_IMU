@@ -1,0 +1,7 @@
+[A toàn vẹn] ĐẠT  mã băm raw/expected/script GĐ1 khớp manifest
+[B logic f64] ĐẠT  golden float64 vs Giai đoạn 1: max |Δ| = 1.11e-16 độ (ngưỡng 1e-09)
+[C float32] ĐẠT  golden float32 vs Giai đoạn 1: max |Δ| = 2.18e-03 độ (ngưỡng 0.05)
+[C mã C] ĐẠT  mã C vs Giai đoạn 1: max |Δ| = 2.18e-03 độ (ngưỡng 0.05)
+[D đã công bố] ĐẠT  1100 dòng CSV Giai đoạn 1 vs đầu ra mong đợi
+
+TẤT CẢ ĐẠT

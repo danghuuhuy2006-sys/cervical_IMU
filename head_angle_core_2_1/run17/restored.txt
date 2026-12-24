@@ -1,0 +1,15 @@
+I (26873) bme2_main: ANGLE ts=26667629 raw=(-0.04,0.03) smooth=(-0.13,0.01) zupt=3
+I (27373) bme2_main: ANGLE ts=27167627 raw=(-0.33,-0.01) smooth=(-0.12,0.01) zupt=2
+I (27873) bme2_main: ANGLE ts=27667627 raw=(-0.15,0.01) smooth=(-0.07,0.02) zupt=3
+I (28373) bme2_main: ANGLE ts=28167627 raw=(-0.03,0.02) smooth=(-0.09,0.01) zupt=3
+I (28873) bme2_main: ANGLE ts=28667627 raw=(-0.06,0.02) smooth=(-0.07,0.02) zupt=3
+[HOST] Sent command 'I' at 2.56s
+I (29293) bme2_main: === TRANG THAI HE THONG ===
+I (29294) bme2_main:   Cam bien: 2/2 | T13(0x69) ok=1 who=0x98 | HEAD(0x68) ok=1 who=0x70
+I (29295) imu_calib: ACAL T13: NVS=none, temporary XYZ offset=0.000000 gain=0.988142 bypass=0
+I (29296) imu_calib: ACAL HEAD: NVS=none, temporary X offset=0.144166 gain=0.995149 bypass=0
+I (29296) bme2_main:   AI: NONE (Baseline) | Stream: RUNNING (calib_n=150/150) | RawOut=0 | ACalSession=0
+I (29297) bme2_main:   Queue drops: drop_ble=0 drop_hap=0 | MarkerID=0
+I (29373) bme2_main: ANGLE ts=29167629 raw=(0.29,0.04) smooth=(0.01,0.02) zupt=0
+I (29873) bme2_main: ANGLE ts=29667627 raw=(-0.39,0.00) smooth=(-0.23,0.02) zupt=0
+I (30373) bme2_main: ANGLE ts=30167627 raw=(-0.04,0.04) smooth=(-0.05,0.04) zupt=2

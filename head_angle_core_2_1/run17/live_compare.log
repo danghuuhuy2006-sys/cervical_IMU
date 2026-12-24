@@ -1,0 +1,5 @@
+ĐẠT: 1100 dòng, ngưỡng 0.05
+  pitch_raw     max|Δ| = 0.000e+00 (tại idx 150), RMS = 0.000e+00, vượt ngưỡng 0.05: 0 dòng OK
+  roll_raw      max|Δ| = 7.500e-09 (tại idx 719), RMS = 1.765e-09, vượt ngưỡng 0.05: 0 dòng OK
+  pitch_smooth  max|Δ| = 0.000e+00 (tại idx 150), RMS = 0.000e+00, vượt ngưỡng 0.05: 0 dòng OK
+  roll_smooth   max|Δ| = 7.500e-09 (tại idx 962), RMS = 1.291e-09, vượt ngưỡng 0.05: 0 dòng OK

@@ -1,0 +1,47 @@
+menu "HAP firmware (đo góc cổ)"
+
+    choice HAP_MODE
+        prompt "Chế độ chạy"
+        default HAP_MODE_REPLAY
+        config HAP_MODE_REPLAY
+            bool "Replay: nhận dữ liệu thô từ PC qua UART để so khớp với golden"
+        config HAP_MODE_CAPTURE
+            bool "Capture: đọc 2 MPU6050, chạy lõi, in dữ liệu ra cổng console"
+    endchoice
+
+    config HAP_I2C_SDA
+        int "Chân SDA của I2C"
+        default 8
+        help
+            Mặc định GPIO 8 cho mạch ESP32-S3 Mini của dự án.
+
+    config HAP_I2C_SCL
+        int "Chân SCL của I2C"
+        default 9
+
+    config HAP_ROUND_LIKE_STAGE1
+        bool "Làm tròn dữ liệu như gói BLE của Giai đoạn 1 (gia tốc 4 chữ số, gyro 5 chữ số thập phân)"
+        default y
+        help
+            Giai đoạn 1 chỉ gửi số đã làm tròn qua BLE nên mọi kết quả đã công bố được tính từ số đã làm tròn.
+            Bật để kết quả trên chip khớp quy trình Giai đoạn 1; tắt để dùng độ chính xác đầy đủ của cảm biến.
+
+    config HAP_REPLAY_USB_SERIAL_JTAG
+        bool "Dùng cổng USB-Serial-JTAG native cho chế độ Replay (ESP32-S3 Mini)"
+        default y
+        help
+            Bật khi kết nối qua cổng USB native của ESP32-S3 (USB-Serial-JTAG). Tắt để dùng UART phần cứng bên dưới.
+
+    config HAP_UART_NUM
+        int "Số hiệu UART dùng cho chế độ Replay (khi tắt USB-Serial-JTAG)"
+        default 0
+
+    config HAP_UART_TX
+        int "Chân TX của UART Replay (-1 = giữ mặc định)"
+        default -1
+
+    config HAP_UART_RX
+        int "Chân RX của UART Replay (-1 = giữ mặc định)"
+        default -1
+
+endmenu
