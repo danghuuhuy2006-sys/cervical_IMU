@@ -1,5 +1,8 @@
 # Bộ sinh dữ liệu huấn luyện EdgeAI (datagen)
 
+Để hiệu chỉnh bằng IMU và Kinovea, xem [hướng dẫn chia 6 người hiệu chỉnh và 4 người kiểm thử](HIEU_CHINH_6_4.md).
+Lệnh `python -m datagen.calibrate` dùng hồ sơ thực nghiệm. Lệnh `datagen.make` bên dưới vẫn dùng bộ sinh gốc.
+
 `tools/gen_synthetic.py` KHÔNG phải bộ sinh này: nó chỉ tạo luồng thô đơn giản để kiểm thử mã (không có STA, không nhãn).
 Bộ sinh thật nằm ở thư mục `datagen/`.
 

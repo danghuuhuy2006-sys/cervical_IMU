@@ -59,7 +59,7 @@ def _sta_sigma_mm(scale, dmax_mm, g, p):
 
 
 def simulate_sequence(subject, params=None, seed=0, seconds=120.0, sta_on=True, noise_on=True, mount_on=True,
-                      bank=None, label_backend="python", replay_exe=None):
+                      bank=None, label_backend="python", replay_exe=None, profile=None, reference_track=None):
     """Trả dict gồm IMU thô (50 Hz), góc tham chiếu, góc nền từ golden, nhãn và thông tin chẩn đoán."""
     p = params or Params()
     ss = np.random.SeedSequence(seed).spawn(4)
@@ -78,6 +78,10 @@ def simulate_sequence(subject, params=None, seed=0, seconds=120.0, sta_on=True, 
         roll = gen_axis_track(r_traj, n, fs, tuple(np.array(ph.roll_deg) * ph.roll_scale), p.motion, ph, k0)
     yaw = gen_axis_track(r_traj, n, fs, tuple(np.array(ph.yaw_deg) * ph.yaw_scale), p.motion, ph, k0)
     bp, br = trunk_track(r_traj, n, fs, p.motion, k0)
+    if reference_track is not None:
+        # Phát lại một quỹ đạo quang học để đo sai số nền của chuỗi xử lý lý tưởng.
+        pitch, roll = reference_track.T
+        yaw, bp, br = np.zeros((3, n))
     yaw0 = float(r_misc.uniform(-np.pi, np.pi))
 
     q_base = Q.from_euler(np.radians(br), np.radians(bp), np.full(n, yaw0))
@@ -98,21 +102,25 @@ def simulate_sequence(subject, params=None, seed=0, seconds=120.0, sta_on=True, 
         "head": (q_head, pitch, roll, subject.sta_scale, p.sta.lever_head_m, subject.mount2),
         "base": (q_base, bp, br, subject.sta_scale * p.sta.base_scale, p.sta.lever_base_m, subject.mount1),
     }.items():
-        g_t = motion_proxy(pt, rl, ph.pitch_deg, ph.roll_deg)
-        sig_mm = _sta_sigma_mm(scale, dmax[None, :], g_t[:, None], p)                # (n,3)
-        nu = _lowpass_unit(r_sta, n, fs, p.sta.fc_hz, (3,))
-        phi = (sig_mm * 1e-3 / lever) * p.sta.tilt_coupling * nu                      # d / r (rad)
-        npos = _lowpass_unit(r_sta, n, fs, p.sta.fc_hz, (3,))
-        pos = (sig_mm[:, :1] * 1e-3) * npos * np.array(p.sta.lin_axes_scale)          # dịch chuyển da (m) trong hệ cảm biến
-        alin = np.gradient(np.gradient(pos, dt, axis=0), dt, axis=0) / G0             # g
+        if profile is not None or not sta_on:
+            phi, alin = np.zeros((n, 3)), np.zeros((n, 3))
+            if sta_on and name == "head":
+                from .empirical import rotation_error
+                phi = rotation_error(profile, pitch, roll, fs, k0, r_sta)
+        else:
+            g_t = motion_proxy(pt, rl, ph.pitch_deg, ph.roll_deg)
+            sig_mm = _sta_sigma_mm(scale, dmax[None, :], g_t[:, None], p)
+            nu = _lowpass_unit(r_sta, n, fs, p.sta.fc_hz, (3,))
+            phi = (sig_mm * 1e-3 / lever) * p.sta.tilt_coupling * nu
+            npos = _lowpass_unit(r_sta, n, fs, p.sta.fc_hz, (3,))
+            pos = (sig_mm[:, :1] * 1e-3) * npos * np.array(p.sta.lin_axes_scale)
+            alin = np.gradient(np.gradient(pos, dt, axis=0), dt, axis=0) / G0
         q = qb
         if mount_on:
             q = Q.qmul(q, Q.from_rotvec(np.array(mount))[None, :])
         rigid[name] = Q.qnorm(q)
         if sta_on:
             q = Q.qmul(q, Q.from_rotvec(phi))
-        else:
-            phi = np.zeros_like(phi); alin = np.zeros_like(alin)
         qs[name] = (Q.qnorm(q), alin)
         out_sta[name] = np.degrees(phi)
 
@@ -124,7 +132,7 @@ def simulate_sequence(subject, params=None, seed=0, seconds=120.0, sta_on=True, 
         return sosfilt(sos, x, axis=0, zi=zi0 * x[0])[0]
 
     step = fs // fo
-    off = int(r_misc.integers(0, step))
+    off = 0 if reference_track is not None else int(r_misc.integers(0, step))
     sel = np.arange(off, n, step)
     raw = {}
     for name in ("base", "head"):
@@ -186,6 +194,8 @@ def simulate_sequence(subject, params=None, seed=0, seconds=120.0, sta_on=True, 
                        seed=int(seed), seconds=float(seconds), sta_on=bool(sta_on), noise_on=bool(noise_on), mount_on=bool(mount_on),
                        n_samples=int(len(seq["ts_us"])), n_valid=int(seq["valid"].sum()), n_clipped=n_clip, max_gyro_dps=float(rate),
                        params_sha256=params_hash(p))
+    if profile is not None:
+        seq["meta"]["calibration"] = profile["mode"]
     return seq
 
 
@@ -237,7 +247,7 @@ def save_sequence(path, seq):
 
 
 def make_dataset(out_dir, params=None, n_subjects=9, seq_per_subject=2, seconds=120.0, seed=0,
-                 label_backend="python", replay_exe=None, bank_dir=None, paired_control=False):
+                 label_backend="python", replay_exe=None, bank_dir=None, paired_control=False, profile=None):
     """Sinh cả tập dữ liệu. Mỗi 'người' có nhân trắc, lệch lắp đặt, bias riêng và nhiều phiên; chia tập theo người."""
     p = params or Params()
     os.makedirs(out_dir, exist_ok=True)
@@ -249,7 +259,8 @@ def make_dataset(out_dir, params=None, n_subjects=9, seq_per_subject=2, seconds=
         sub = sample_subject(rng, "S%03d" % si, groups[si % 3], p)
         for k in range(seq_per_subject):
             sseed = int(rng.integers(0, 2**31 - 1))
-            seq = simulate_sequence(sub, p, sseed, seconds, bank=bank, label_backend=label_backend, replay_exe=replay_exe)
+            seq = simulate_sequence(sub, p, sseed, seconds, bank=bank, label_backend=label_backend,
+                                    replay_exe=replay_exe, profile=profile)
             if paired_control:     # cùng quỹ đạo và nhiễu nhưng không có STA, để tách phần do STA
                 ctl = simulate_sequence(sub, p, sseed, seconds, sta_on=False, bank=bank, label_backend=label_backend, replay_exe=replay_exe)
                 seq["theta_base_noSTA"] = ctl["theta_base"]
@@ -261,10 +272,14 @@ def make_dataset(out_dir, params=None, n_subjects=9, seq_per_subject=2, seconds=
     with open(os.path.join(out_dir, "manifest.csv"), "w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=list(rows[0].keys())); w.writeheader(); w.writerows(rows)
     p.to_json(os.path.join(out_dir, "params.json"))
-    json.dump(dict(seed=seed, n_subjects=n_subjects, seq_per_subject=seq_per_subject, seconds=seconds,
-                   label_backend=label_backend, params_sha256=params_hash(p), bank_size=len(bank),
-                   NOTE="Tham số nhiễu/STA mặc định là giả định (dấu † trong params.py); thay bằng Allan và số đo người thật trước khi huấn luyện thật."),
-              open(os.path.join(out_dir, "dataset_meta.json"), "w"), indent=2, ensure_ascii=False)
+    meta = dict(seed=seed, n_subjects=n_subjects, seq_per_subject=seq_per_subject, seconds=seconds,
+                label_backend=label_backend, params_sha256=params_hash(p), bank_size=len(bank),
+                NOTE="Tham số nhiễu/STA mặc định là giả định (dấu † trong params.py).")
+    if profile is not None:
+        meta.update(calibration=profile, NOTE="Sai lệch góc tương đương ở đầu, không tách riêng STA. "
+                    "BMI và sta_scale chỉ là metadata. Nhiễu IMU vẫn dùng giả định.")
+    with open(os.path.join(out_dir, "dataset_meta.json"), "w", encoding="utf-8") as f:
+        json.dump(meta, f, indent=2, ensure_ascii=False)
     return rows
 
 
